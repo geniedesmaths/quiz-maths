@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz – Réciproque du Théorème de Pythagore</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --or:        #D4AF37;
+    --or-pale:   #F7E7CE;
+    --or-dark:   #A07810;
+    --cafe:      #663300;
+    --bleu:      #1E50B4;
+    --bleu-pale: #DCF0FF;
+    --vert:      #2E8232;
+    --vert-pale: #DCFADC;
+    --rouge:     #C81E1E;
+    --rouge-pale:#FFE8E8;
+    --gris:      #F5F5F5;
+    --gris-mid:  #DDDDDD;
+    --blanc:     #FFFFFF;
+    --text:      #222222;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(135deg, #FFF8EC 0%, #F0E6D0 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 20px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .badge-subject {
+    display: inline-block;
+    background: var(--bleu);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-size: clamp(18px, 4vw, 26px);
+    font-weight: 800;
+    color: var(--cafe);
+    line-height: 1.3;
+  }
+  header h1 span { color: var(--or-dark); }
+  .author-line {
+    font-size: 12px;
+    color: #888;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    background: var(--gris-mid);
+    border-radius: 20px;
+    height: 8px;
+    max-width: 640px;
+    margin: 0 auto 24px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--or), var(--or-dark));
+    border-radius: 20px;
+    transition: width 0.5s ease;
+  }
+  .progress-label {
+    text-align: center;
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+
+  /* ── SCORE DISPLAY ── */
+  .score-display {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .score-chip {
+    background: var(--blanc);
+    border: 2px solid var(--or);
+    border-radius: 30px;
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cafe);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .score-chip .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .dot-ok  { background: var(--vert); }
+  .dot-ko  { background: var(--rouge); }
+  .dot-rem { background: var(--or); }
+
+  /* ── CARD ── */
+  .quiz-card {
+    background: var(--blanc);
+    border: 2.5px solid var(--or);
+    border-radius: 16px;
+    max-width: 640px;
+    margin: 0 auto 20px;
+    padding: 28px 28px 22px;
+    box-shadow: 0 6px 24px rgba(180,140,20,0.13);
+    position: relative;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .card-num {
+    background: var(--or);
+    color: var(--blanc);
+    font-weight: 800;
+    font-size: 13px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-cat {
+    background: var(--bleu);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 12px;
+  }
+  .card-cat.cat-piege  { background: var(--rouge); }
+  .card-cat.cat-bilan  { background: var(--vert); }
+  .card-cat.cat-calcul { background: #7B3FB0; }
+
+  .question-text {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--cafe);
+    margin-bottom: 20px;
+  }
+  .question-text .math {
+    font-style: italic;
+    color: var(--bleu);
+  }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 2px solid var(--gris-mid);
+    border-radius: 10px;
+    background: var(--gris);
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: left;
+    transition: all 0.2s ease;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--or);
+    background: var(--or-pale);
+    transform: translateY(-1px);
+  }
+  .option-letter {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--gris-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .option-btn.correct {
+    border-color: var(--vert);
+    background: var(--vert-pale);
+    color: var(--vert);
+  }
+  .option-btn.correct .option-letter {
+    background: var(--vert);
+    color: #fff;
+  }
+  .option-btn.wrong {
+    border-color: var(--rouge);
+    background: var(--rouge-pale);
+    color: var(--rouge);
+  }
+  .option-btn.wrong .option-letter {
+    background: var(--rouge);
+    color: #fff;
+  }
+  .option-btn:disabled { cursor: default; transform: none; }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    display: none;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok {
+    background: var(--vert-pale);
+    border: 1.5px solid var(--vert);
+    color: var(--vert);
+  }
+  .feedback.ko {
+    background: var(--rouge-pale);
+    border: 1.5px solid var(--rouge);
+    color: var(--rouge);
+  }
+  .feedback-icon { font-size: 16px; margin-right: 6px; }
+
+  /* ── HINT ── */
+  .hint-toggle {
+    margin-top: 14px;
+    background: none;
+    border: 1.5px dashed var(--or);
+    color: var(--or-dark);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    transition: background 0.2s;
+  }
+  .hint-toggle:hover { background: var(--or-pale); }
+  .hint-box {
+    display: none;
+    margin-top: 8px;
+    background: var(--bleu-pale);
+    border: 1.5px solid var(--bleu);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--bleu);
+    font-weight: 600;
+  }
+  .hint-box.show { display: block; }
+
+  /* ── NEXT BUTTON ── */
+  .next-btn {
+    display: none;
+    margin: 16px auto 0;
+    background: linear-gradient(90deg, var(--or), var(--or-dark));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 32px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'Montserrat', sans-serif;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .next-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .next-btn.show { display: block; }
+
+  /* ── RESULTS ── */
+  .results-card {
+    display: none;
+    max-width: 640px;
+    margin: 0 auto;
+    background: var(--blanc);
+    border: 2.5px solid var(--or);
+    border-radius: 16px;
+    padding: 36px 28px;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(180,140,20,0.13);
+  }
+  .results-card.show { display: block; }
+
+  .score-circle {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    border: 6px solid var(--or);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    background: var(--or-pale);
+  }
+  .score-circle .big { font-size: 32px; font-weight: 800; color: var(--cafe); }
+  .score-circle .small { font-size: 12px; color: #888; font-weight: 600; }
+
+  .results-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--cafe);
+    margin-bottom: 10px;
+  }
+  .results-msg {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+
+  .stars { font-size: 28px; margin-bottom: 16px; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .result-box {
+    border-radius: 10px;
+    padding: 14px 8px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .result-box small { display: block; font-size: 11px; font-weight: 600; margin-top: 4px; }
+  .result-box.ok  { background: var(--vert-pale);  color: var(--vert);  }
+  .result-box.ko  { background: var(--rouge-pale); color: var(--rouge); }
+  .result-box.pct { background: var(--or-pale);    color: var(--or-dark); }
+
+  .restart-btn {
+    background: linear-gradient(90deg, var(--or), var(--or-dark));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 36px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Montserrat', sans-serif;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .restart-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .method-reminder {
+    background: var(--bleu-pale);
+    border: 1.5px solid var(--bleu);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--bleu);
+    font-weight: 600;
+    text-align: left;
+    margin-bottom: 20px;
+    line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge-subject">Espace et Géométrie · Collège</div>
+  <h1>Quiz – <span>Réciproque du Théorème de Pythagore</span></h1>
+  <p class="author-line">MR BREGAIL · 12 questions · Auto-évaluation</p>
+</header>
+
+<div class="progress-label" id="progressLabel">Question 1 / 12</div>
+<div class="progress-wrap">
+  <div class="progress-bar" id="progressBar" style="width:0%"></div>
+</div>
+
+<div class="score-display">
+  <div class="score-chip"><span class="dot dot-ok"></span> Bonnes : <strong id="scoreOk">0</strong></div>
+  <div class="score-chip"><span class="dot dot-ko"></span> Erreurs : <strong id="scoreKo">0</strong></div>
+</div>
+
+<!-- QUESTION CARD -->
+<div class="quiz-card" id="quizCard">
+  <div class="card-header">
+    <div class="card-num" id="cardNum">1</div>
+    <div class="card-cat" id="cardCat">Catégorie</div>
+  </div>
+  <div class="question-text" id="questionText"></div>
+  <div class="options" id="optionsContainer"></div>
+  <button class="hint-toggle" id="hintToggle" onclick="toggleHint()">💡 Voir l'indice</button>
+  <div class="hint-box" id="hintBox"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Question suivante →</button>
+</div>
+
+<!-- RESULTS CARD -->
+<div class="results-card" id="resultsCard">
+  <div class="stars" id="starsDisplay"></div>
+  <div class="score-circle">
+    <div class="big" id="finalPct">0%</div>
+    <div class="small">Score final</div>
+  </div>
+  <div class="results-title" id="resultsTitle"></div>
+  <div class="results-msg" id="resultsMsg"></div>
+
+  <div class="result-grid">
+    <div class="result-box ok">
+      <span id="resOk">0</span>
+      <small>Bonnes<br>réponses</small>
+    </div>
+    <div class="result-box ko">
+      <span id="resKo">0</span>
+      <small>Erreurs</small>
+    </div>
+    <div class="result-box pct">
+      <span id="resPct">0%</span>
+      <small>Réussite</small>
+    </div>
+  </div>
+
+  <div class="method-reminder">
+    <strong>🔵 Rappel méthode (5 étapes) :</strong><br>
+    1. Identifier le <strong>plus grand côté</strong><br>
+    2. Calculer le carré de ce côté<br>
+    3. Calculer la somme des carrés des deux autres côtés<br>
+    4. Comparer les deux résultats<br>
+    5. Conclure en citant la <strong>réciproque</strong> ou la <strong>contraposée</strong> du théorème de Pythagore
+  </div>
+
+  <button class="restart-btn" onclick="restartQuiz()">🔄 Recommencer le quiz</button>
+</div>
+
+<script>
+const questions = [
+  {
+    cat: "Vocabulaire", catClass: "",
+    q: "Qu'est-ce que la réciproque du théorème de Pythagore permet de montrer ?",
+    opts: [
+      "Calculer la longueur d'un côté d'un triangle rectangle",
+      "Montrer qu'un triangle EST rectangle",
+      "Montrer qu'un triangle N'EST PAS rectangle",
+      "Calculer l'aire d'un triangle"
+    ],
+    correct: 1,
+    hint: "Elle est l'inverse du théorème de Pythagore.",
+    feedback_ok: "✅ Exact ! La réciproque permet de PROUVER qu'un triangle est rectangle à partir des longueurs de ses trois côtés.",
+    feedback_ko: "❌ La réciproque sert à montrer qu'un triangle EST rectangle (pas à calculer un côté, c'est le théorème direct)."
+  },
+  {
+    cat: "Vocabulaire", catClass: "",
+    q: "Qu'est-ce que la contraposée du théorème de Pythagore permet de montrer ?",
+    opts: [
+      "Que le triangle est rectangle",
+      "Que le triangle a un angle de 90°",
+      "Que le triangle N'EST PAS rectangle",
+      "La valeur de la plus grande longueur"
+    ],
+    correct: 2,
+    hint: "La contraposée est la NÉGATION de la réciproque.",
+    feedback_ok: "✅ Bravo ! La contraposée sert à prouver qu'un triangle N'EST PAS rectangle.",
+    feedback_ko: "❌ C'est la contraposée qui permet de conclure qu'un triangle n'est pas rectangle."
+  },
+  {
+    cat: "Méthode", catClass: "",
+    q: "Quelle est la PREMIÈRE étape de la méthode pour étudier si un triangle est rectangle ?",
+    opts: [
+      "Calculer le carré du plus petit côté",
+      "Écrire la conclusion",
+      "Identifier le plus grand côté du triangle",
+      "Additionner les trois longueurs"
+    ],
+    correct: 2,
+    hint: "On commence toujours par repérer le côté le plus long.",
+    feedback_ok: "✅ Parfait ! Étape 1 : identifier le PLUS GRAND CÔTÉ. C'est incontournable.",
+    feedback_ko: "❌ L'étape 1 est d'identifier le plus grand côté du triangle. Sans ça, les calculs ne servent à rien !"
+  },
+  {
+    cat: "Méthode", catClass: "",
+    q: "Dans un triangle ABC avec BC = 13, AB = 5, AC = 12, quel est le plus grand côté ?",
+    opts: ["AB = 5", "AC = 12", "BC = 13", "On ne peut pas savoir"],
+    correct: 2,
+    hint: "Compare les trois nombres : 5, 12 et 13.",
+    feedback_ok: "✅ Oui ! BC = 13 est le plus grand car 13 > 12 > 5.",
+    feedback_ko: "❌ BC = 13 est le plus grand côté car 13 > 12 > 5."
+  },
+  {
+    cat: "Calcul", catClass: "cat-calcul",
+    q: "Dans le triangle ARS : AS = 10, RS = 8, RA = 6.\nCalcule AS² et RS² + RA².",
+    opts: [
+      "AS² = 100 et RS² + RA² = 100 → égaux",
+      "AS² = 20 et RS² + RA² = 14 → différents",
+      "AS² = 100 et RS² + RA² = 196 → différents",
+      "AS² = 100 et RS² + RA² = 28 → différents"
+    ],
+    correct: 0,
+    hint: "AS² = 10×10 et RS² + RA² = 8×8 + 6×6.",
+    feedback_ok: "✅ Excellent ! 10² = 100 et 8² + 6² = 64 + 36 = 100. Les deux expressions sont ÉGALES.",
+    feedback_ko: "❌ 10² = 100 et 8² + 6² = 64 + 36 = 100. Il faut bien calculer chaque carré séparément."
+  },
+  {
+    cat: "Application", catClass: "",
+    q: "Triangle ARS : AS = 10, RS = 8, RA = 6. On a montré que AS² = RS² + RA².\nQuelle est la bonne conclusion ?",
+    opts: [
+      "D'après la contraposée du théorème de Pythagore, le triangle ARS n'est pas rectangle.",
+      "D'après la réciproque du théorème de Pythagore, le triangle ARS est rectangle en A.",
+      "D'après le théorème de Pythagore, le triangle ARS est rectangle en S.",
+      "D'après la réciproque du théorème de Pythagore, le triangle ARS est rectangle en S."
+    ],
+    correct: 1,
+    hint: "L'angle droit est au sommet opposé au plus grand côté AS.",
+    feedback_ok: "✅ Parfait ! AS est le plus grand côté, donc l'angle droit est en face : en A. On cite la RÉCIPROQUE car il y a égalité.",
+    feedback_ko: "❌ L'égalité → réciproque → triangle rectangle. Le sommet de l'angle droit est A (en face du plus grand côté AS)."
+  },
+  {
+    cat: "Calcul", catClass: "cat-calcul",
+    q: "Calcule 9,2².",
+    opts: ["18,4", "81,4", "84,64", "92"],
+    correct: 2,
+    hint: "9,2 × 9,2 = ? Pense à (9 + 0,2)².",
+    feedback_ok: "✅ Bravo ! 9,2² = 9,2 × 9,2 = 84,64.",
+    feedback_ko: "❌ 9,2² = 9,2 × 9,2 = 84,64. Attention aux calculs avec les décimaux !"
+  },
+  {
+    cat: "Application", catClass: "",
+    q: "Triangle JKL : KL = 9,2 ; JK = 7 ; JL = 6.\nOn calcule : KL² = 84,64 et JK² + JL² = 85.\nQuelle conclusion tirer ?",
+    opts: [
+      "D'après la réciproque du théorème de Pythagore, le triangle JKL est rectangle en K.",
+      "On ne peut pas conclure car les valeurs sont trop proches.",
+      "D'après la contraposée du théorème de Pythagore, le triangle JKL n'est pas rectangle.",
+      "D'après le théorème de Pythagore, le triangle JKL est rectangle."
+    ],
+    correct: 2,
+    hint: "84,64 ≠ 85, donc il y a une inégalité. Quelle conclusion cela entraîne-t-il ?",
+    feedback_ok: "✅ Exact ! 84,64 ≠ 85, donc on utilise la CONTRAPOSÉE : le triangle n'est pas rectangle.",
+    feedback_ko: "❌ Puisque KL² ≠ JK² + JL² (84,64 ≠ 85), on utilise la CONTRAPOSÉE → le triangle n'est pas rectangle."
+  },
+  {
+    cat: "Piège", catClass: "cat-piege",
+    q: "⚠️ PIÈGE ! Dans un triangle ABC avec BC² = AB² + AC², où se trouve l'angle droit ?",
+    opts: ["En B", "En C", "En A", "Il n'y a pas d'angle droit"],
+    correct: 2,
+    hint: "L'angle droit est toujours au sommet OPPOSÉ au plus grand côté.",
+    feedback_ok: "✅ Bravo ! L'angle droit est en A, en FACE du plus grand côté BC.",
+    feedback_ko: "❌ L'angle droit est TOUJOURS en face du plus grand côté. Si BC est le plus grand côté, l'angle droit est en A."
+  },
+  {
+    cat: "Piège", catClass: "cat-piege",
+    q: "⚠️ PIÈGE ! Peut-on utiliser la réciproque du théorème de Pythagore si on ne connaît que DEUX côtés du triangle ?",
+    opts: [
+      "Oui, si on connaît les deux plus petits côtés",
+      "Oui, si on connaît le plus grand côté et un autre",
+      "Non, il faut obligatoirement connaître les trois côtés",
+      "Oui, on peut deviner le troisième côté"
+    ],
+    correct: 2,
+    hint: "Relis l'énoncé du théorème : combien de côtés sont mentionnés ?",
+    feedback_ok: "✅ Exact ! La réciproque nécessite les TROIS longueurs. Sans les trois côtés, impossible de conclure.",
+    feedback_ko: "❌ Il faut OBLIGATOIREMENT connaître les trois côtés du triangle pour appliquer la réciproque ou la contraposée."
+  },
+  {
+    cat: "Bilan", catClass: "cat-bilan",
+    q: "Triangle DEF : DE = 15, EF = 9, DF = 12.\nQuelle est la bonne démarche complète ?",
+    opts: [
+      "DE² = 225 ; EF² + DF² = 81 + 144 = 225 → égaux → rectangle en E (réciproque)",
+      "DE² = 225 ; EF² + DF² = 81 + 144 = 225 → égaux → rectangle en D (réciproque)",
+      "EF² = 81 ; DE² + DF² = 225 + 144 = 369 → différents → non rectangle (contraposée)",
+      "DF² = 144 ; DE² + EF² = 225 + 81 = 306 → différents → non rectangle (contraposée)"
+    ],
+    correct: 0,
+    hint: "Étape 1 : DE = 15 est le plus grand côté. Calcule DE² et EF² + DF².",
+    feedback_ok: "✅ Parfait ! DE = 15 est le plus grand côté. 15² = 225 et 9² + 12² = 81 + 144 = 225. Égalité → rectangle en E.",
+    feedback_ko: "❌ DE = 15 est le plus grand côté. 15² = 225 et 9² + 12² = 81 + 144 = 225. Égalité → réciproque → rectangle en E."
+  },
+  {
+    cat: "Bilan", catClass: "cat-bilan",
+    q: "Quelle phrase de conclusion correspond à la CONTRAPOSÉE du théorème de Pythagore ?",
+    opts: [
+      "D'après la réciproque du théorème de Pythagore, le triangle est rectangle.",
+      "D'après le théorème de Pythagore, le triangle est rectangle.",
+      "D'après la contraposée du théorème de Pythagore, le triangle n'est pas rectangle.",
+      "On ne peut pas conclure si les deux valeurs sont différentes."
+    ],
+    correct: 2,
+    hint: "La contraposée = inégalité = triangle NON rectangle.",
+    feedback_ok: "✅ Excellent ! Quand les carrés sont DIFFÉRENTS, on cite la CONTRAPOSÉE et on conclut que le triangle n'est pas rectangle.",
+    feedback_ko: "❌ La contraposée du théorème de Pythagore permet de conclure que le triangle N'EST PAS rectangle, quand il y a une inégalité."
+  }
+];
+
+let current = 0;
+let scoreOk = 0;
+let scoreKo = 0;
+let answered = false;
+
+function renderQuestion() {
+  const q = questions[current];
+  answered = false;
+
+  document.getElementById('cardNum').textContent = current + 1;
+  document.getElementById('cardCat').textContent = q.cat;
+  document.getElementById('cardCat').className = 'card-cat ' + (q.catClass || '');
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('hintBox').textContent = '💡 ' + q.hint;
+  document.getElementById('hintBox').classList.remove('show');
+  document.getElementById('hintToggle').textContent = '💡 Voir l\'indice';
+
+  const feedback = document.getElementById('feedback');
+  feedback.classList.remove('show', 'ok', 'ko');
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.classList.remove('show');
+  nextBtn.textContent = current === questions.length - 1 ? 'Voir mes résultats 🎯' : 'Question suivante →';
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, btn);
+    container.appendChild(btn);
+  });
+
+  // Progress
+  const pct = (current / questions.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Question ${current + 1} / ${questions.length}`;
+  document.getElementById('scoreOk').textContent = scoreOk;
+  document.getElementById('scoreKo').textContent = scoreKo;
+}
+
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const feedback = document.getElementById('feedback');
+
+  if (idx === q.correct) {
+    btn.classList.add('correct');
+    scoreOk++;
+    feedback.className = 'feedback show ok';
+    feedback.innerHTML = q.feedback_ok;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.correct].classList.add('correct');
+    scoreKo++;
+    feedback.className = 'feedback show ko';
+    feedback.innerHTML = q.feedback_ko;
+  }
+
+  document.getElementById('scoreOk').textContent = scoreOk;
+  document.getElementById('scoreKo').textContent = scoreKo;
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function toggleHint() {
+  const box = document.getElementById('hintBox');
+  const btn = document.getElementById('hintToggle');
+  if (box.classList.contains('show')) {
+    box.classList.remove('show');
+    btn.textContent = '💡 Voir l\'indice';
+  } else {
+    box.classList.add('show');
+    btn.textContent = '🙈 Masquer l\'indice';
+  }
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quizCard').style.display = 'none';
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('progressLabel').textContent = 'Quiz terminé !';
+
+  const total = questions.length;
+  const pct = Math.round((scoreOk / total) * 100);
+
+  document.getElementById('finalPct').textContent = pct + '%';
+  document.getElementById('resOk').textContent = scoreOk;
+  document.getElementById('resKo').textContent = scoreKo;
+  document.getElementById('resPct').textContent = pct + '%';
+
+  let stars = '', title = '', msg = '';
+  if (pct >= 90) {
+    stars = '⭐⭐⭐';
+    title = 'Excellent travail !';
+    msg = 'Tu maîtrises parfaitement la réciproque et la contraposée du théorème de Pythagore. Tu es prêt(e) pour l\'évaluation !';
+  } else if (pct >= 70) {
+    stars = '⭐⭐';
+    title = 'Très bien !';
+    msg = 'Tu as bien compris l\'essentiel. Relis les points que tu as manqués et refais le quiz pour consolider.';
+  } else if (pct >= 50) {
+    stars = '⭐';
+    title = 'En bonne voie !';
+    msg = 'Les bases sont là, mais il faut encore travailler la méthode et les pièges. Relis ton cours et recommence !';
+  } else {
+    stars = '📚';
+    title = 'À revoir !';
+    msg = 'Ce chapitre nécessite encore du travail. Reprends le cours depuis le début, note les 5 étapes et refais les exemples.';
+  }
+
+  document.getElementById('starsDisplay').textContent = stars;
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsMsg').textContent = msg;
+  document.getElementById('resultsCard').classList.add('show');
+}
+
+function restartQuiz() {
+  current = 0; scoreOk = 0; scoreKo = 0;
+  document.getElementById('quizCard').style.display = 'block';
+  document.getElementById('resultsCard').classList.remove('show');
+  renderQuestion();
+}
+
+// Init
+renderQuestion();
+</script>
+</body>
+</html>
